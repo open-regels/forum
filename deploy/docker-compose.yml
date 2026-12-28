@@ -22,7 +22,7 @@ services:
       DB_USERNAME: ${POSTGRES_USER:-answer}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-local-only-postgres}
       LANGUAGE: ${FORUM_LANGUAGE:-nl_NL}
-      SITE_NAME: ${FORUM_SITE_NAME:-Community regels.overheid.nl}
+      SITE_NAME: ${FORUM_SITE_NAME:-Community open-regels.nl}
       SITE_URL: ${FORUM_SITE_URL:-http://localhost:9080}
       CONTACT_EMAIL: ${FORUM_CONTACT_EMAIL:-beheer@example.org}
       ADMIN_NAME: ${FORUM_ADMIN_NAME:-beheerder}
