@@ -117,7 +117,7 @@ def main():
     if os.environ.get("FORUM_SMTP_HOST"):
         call("PUT", ADMIN + "/setting/smtp", {
             "from_email": os.environ["FORUM_SMTP_FROM"], "from_name": "Community open-regels",
-            "smtp_host": os.environ["FORUM_SMTP_HOST"], "smtp_port": 587, "encryption": "TLS",
+            "smtp_host": os.environ["FORUM_SMTP_HOST"], "smtp_port": 465, "encryption": "SSL",
             "smtp_username": os.environ["FORUM_SMTP_USERNAME"],
             "smtp_password": os.environ["FORUM_SMTP_PASSWORD"],
             "smtp_authentication": True}, token)

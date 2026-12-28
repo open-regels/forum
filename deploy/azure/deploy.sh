@@ -45,7 +45,6 @@ secret() { # name, value for the first time
 }
 database_password=$(secret database-password "$(openssl rand -hex 16)")
 admin_password=$(secret admin-password "$(openssl rand -hex 16)")
-smtp_password=$(secret smtp-password not-set-yet)
 
 image=
 if [ -n "$vault" ]; then
@@ -58,12 +57,12 @@ echo "Host name $host: $bind (false on the first run)"
 
 # In a file that only you can read, not on the command line.
 jq -n --arg image "${image:-$package:latest}" --arg email "$admin_email" --arg operator "$operator" \
-  --arg admin "$admin_password" --arg database "$database_password" --arg smtp "$smtp_password" \
+  --arg admin "$admin_password" --arg database "$database_password" \
   --argjson bind "$bind" '{
     "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
     contentVersion: "1.0.0.0",
-    parameters: ({image: $image, adminEmail: $email, operatorObjectId: $operator, adminPassword: $admin,
-      databasePassword: $database, smtpPassword: $smtp, bindHostName: $bind} | map_values({value: .}))
+    parameters: ({containerImage: $image, adminEmail: $email, operatorObjectId: $operator, adminPassword: $admin,
+      databasePassword: $database, bindHostName: $bind} | map_values({value: .}))
   }' > "$parameters"
 
 az deployment sub create --name forum-prod --location westeurope \

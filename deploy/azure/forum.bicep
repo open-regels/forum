@@ -2,15 +2,12 @@ param location string
 param tags object
 param appName string
 param hostName string
-param mailDomain string
-param image string
+param containerImage string
 param adminEmail string
 @secure()
 param adminPassword string
 @secure()
 param databasePassword string
-@secure()
-param smtpPassword string
 param operatorObjectId string
 
 var suffix = uniqueString(resourceGroup().id)
@@ -145,7 +142,6 @@ resource vault 'Microsoft.KeyVault/vaults@2023-07-01' = {
 
   resource database 'secrets' = { name: 'database-password', properties: { value: databasePassword } }
   resource admin 'secrets' = { name: 'admin-password', properties: { value: adminPassword } }
-  resource smtp 'secrets' = { name: 'smtp-password', properties: { value: smtpPassword } }
 }
 
 resource appReadsSecrets 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
@@ -194,7 +190,7 @@ resource app 'Microsoft.Web/sites@2024-04-01' = {
     keyVaultReferenceIdentity: appIdentity.id
     virtualNetworkSubnetId: network::appSubnet.id
     siteConfig: {
-      linuxFxVersion: 'DOCKER|${image}'
+      linuxFxVersion: 'DOCKER|${containerImage}'
       alwaysOn: true
       ftpsState: 'Disabled'
       minTlsVersion: '1.2'
@@ -285,31 +281,8 @@ resource deployChangesApp 'Microsoft.Authorization/roleAssignments@2022-04-01' =
   }
 }
 
-// ── Mail. Verifying and linking the domain happens in mail.sh ────────────────
-resource mail 'Microsoft.Communication/emailServices@2023-04-01' = {
-  name: 'forum-mail-${suffix}'
-  location: 'global'
-  tags: tags
-  properties: { dataLocation: 'Europe' }
-
-  resource domain 'domains' = {
-    name: mailDomain
-    location: 'global'
-    tags: tags
-    properties: { domainManagement: 'CustomerManaged', userEngagementTracking: 'Disabled' }
-
-    resource noreply 'senderUsernames' = {
-      name: 'noreply'
-      properties: { username: 'noreply', displayName: 'Community open-regels' }
-    }
-  }
-}
-
 output appHostName string = app.properties.defaultHostName
 #disable-next-line outputs-should-not-contain-secrets // a public DNS value
 output appVerificationId string = app.properties.customDomainVerificationId
-output mailVerification string = mail::domain.properties.verificationRecords.Domain.value
 output deployClientId string = deployIdentity.properties.clientId
 output vaultName string = vault.name
-output mailServiceName string = mail.name
-output communicationName string = 'forum-acs-${suffix}'

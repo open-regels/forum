@@ -11,15 +11,13 @@ param dnsResourceGroupName string = 'RG_PlatformRegelbeheer2025'
 param hostLabel string = 'community'
 
 @description('Image that runs now, or the first one. Later images come from the deployment workflow.')
-param image string
+param containerImage string
 
 param adminEmail string
 @secure()
 param adminPassword string
 @secure()
 param databasePassword string
-@secure()
-param smtpPassword string
 
 @description('Object ID of the person who runs this: may read and write the secrets.')
 param operatorObjectId string
@@ -47,12 +45,10 @@ module forum 'forum.bicep' = {
     tags: tags
     appName: appName
     hostName: '${hostLabel}.${dnsZoneName}'
-    mailDomain: 'mail.${hostLabel}.${dnsZoneName}'
-    image: image
+    containerImage: containerImage
     adminEmail: adminEmail
     adminPassword: adminPassword
     databasePassword: databasePassword
-    smtpPassword: smtpPassword
     operatorObjectId: operatorObjectId
   }
 }
@@ -65,7 +61,6 @@ module dns 'dns.bicep' = {
     hostLabel: hostLabel
     appHostName: forum.outputs.appHostName
     appVerificationId: forum.outputs.appVerificationId
-    mailVerification: forum.outputs.mailVerification
   }
 }
 
@@ -83,5 +78,3 @@ module hostName 'hostname.bicep' = if (bindHostName) {
 
 output deployClientId string = forum.outputs.deployClientId
 output vaultName string = forum.outputs.vaultName
-output mailServiceName string = forum.outputs.mailServiceName
-output communicationName string = forum.outputs.communicationName

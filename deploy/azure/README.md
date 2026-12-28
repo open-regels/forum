@@ -8,8 +8,8 @@
 | App Service, Linux B1 | One instance; Answer keeps sessions in a local file. No slot, so an update is a short interruption |
 | PostgreSQL 17, B1ms, 32 GB | Private network only, TLS checked against its certificate, 14 days of backups |
 | Storage account | File shares for uploads and sessions; reachable from the app's subnet only |
-| Key Vault | Passwords of the database, the administrator and the mail account |
-| E-mail Communication Service | Sends from `noreply@mail.community.open-regels.nl` |
+| Key Vault | Passwords of the database and the administrator |
+| Mail | Not on Azure: sent from `info@open-regels.nl`, on `mail.open-regels.nl` |
 | Two identities | One reads the secrets for the app, one lets GitHub change the image of this app |
 
 ## First time
@@ -20,11 +20,10 @@ You need Owner on the subscription, `az` (signed in), `jq` and `dig`.
 2. Make the package `forum` public in the packages of the organisation on GitHub.
 3. `deploy/azure/deploy.sh <e-mail address of the administrator>`. It shows what it will do and asks first.
 4. Run it again once `dig community.open-regels.nl` answers. This adds the host name and certificate.
-5. `deploy/azure/mail.sh`. This verifies the mail domain, makes an account in Entra that may send, and
-   applies the theme.
+5. `deploy/azure/mail.sh`. This applies the theme and asks for the password of `info@open-regels.nl`.
 6. On GitHub, limit the environment `production` to the branch `main`, and set the variables
    `AZURE_CLIENT_ID` (`deployClientId` in the output of step 3), `AZURE_TENANT_ID` and
-   `AZURE_SUBSCRIPTION_ID`.
+   `AZURE_SUBSCRIPTION_ID`. Then run the workflow `Deploy` again, so that the app runs a fixed image.
 
 ## After that
 
@@ -32,7 +31,7 @@ You need Owner on the subscription, `az` (signed in), `jq` and `dig`.
 - **Look, topics, rules:** run `scripts/apply-theme.py https://community.open-regels.nl` with
   `FORUM_ADMIN_EMAIL` and `FORUM_ADMIN_PASSWORD`. A deployment does not do this.
 - **Infrastructure:** change the Bicep files and run `deploy.sh`.
-- **Every year:** run `mail.sh` again; the password of the mail account expires after a year.
+- **New password for the mailbox:** run `mail.sh` again.
 
 ## While the forum is under construction
 
