@@ -8,7 +8,8 @@ This repository follows the
 integration branch and `main` is production. There is no acceptance environment for now
 (decided on 28 December 2026).
 
-**Nothing is deployed yet**, and CI holds no credential for Azure.
+CI holds no password for Azure: the job `deploy` signs in with a token that GitHub issues for the
+environment `production`, which only the branch `main` may use.
 
 ## Manual prerequisites
 
@@ -38,11 +39,10 @@ For an admin of the `open-regels` organisation. Tick them off here, with the dat
 | Node.js | `node-version` in `zizmor.yml` | Renovate |
 | zizmor | `version` in `zizmor.yml` | Renovate; merge the action's update first |
 | semgrep | `semgrep==` in `semgrep.yml` | by hand |
-| Renovate's validator | `renovate@` in `zizmor.yml` | by hand |
+| Renovate's validator | `renovate@` in `zizmor.yml`; its dependencies by date, with `npm_config_before` | by hand, both together |
 
 Not pinned, on purpose: `docker`, `jq` and `curl` in CI come with the `ubuntu-24.04` image of
-GitHub. The dependencies of semgrep and of the Renovate validator are not pinned either, only
-the tools themselves.
+GitHub. The dependencies of semgrep are not pinned either, only semgrep itself.
 
 ## Checks
 
@@ -58,6 +58,40 @@ changing the rulesets.
 
 Pull requests from a fork get no secrets, so `scan` fails for them. A contributor pushes a
 branch to this repository instead.
+
+## Build provenance
+
+Follows [Build Provenance](https://iou-architectuur.open-regels.nl/contributing/build-provenance/)
+of the IOU documentation. All of it is in `deploy.yml`, on a push to `main`:
+
+1. **Stamp.** The commit and the run number go into the image, in the Dutch language file.
+2. **Sign.** The image goes to GHCR with a signed provenance attestation and an SBOM of everything in it.
+3. **Check.** The job `deploy` refuses an image unless `deploy.yml` signed it, on `main`, for this
+   commit. Azure gets the digest and never a tag.
+4. **Wait.** The deployment succeeds only when the forum itself reports this commit.
+5. **Show.** The bottom of every page says `build <commit> · #<run>`. A build without both values,
+   such as one on your own machine, says `lokale build`.
+
+Check production yourself. You need `az`, `gh` and `jq`, all signed in where needed:
+
+```bash
+# The build that answers
+curl -s -H 'Accept-Language: nl_NL' https://community.open-regels.nl/answer/api/v1/language/config \
+  | jq '.data.ui | {forum_build, forum_run}'
+
+# The image that Azure runs, and who built it from what
+image=$(az webapp config show --subscription "Platform Regelbeheer 2025 - C1427" \
+  -g rg-open-regels-forum-prod -n open-regels-forum-prod --query linuxFxVersion -o tsv)
+gh attestation verify "oci://${image#DOCKER|}" --repo open-regels/forum --source-ref refs/heads/main
+
+# What is in it
+docker buildx imagetools inspect "${image#DOCKER|}" --format '{{ json .SBOM }}' \
+  | jq -r '.SPDX.packages[] | [.name, .versionInfo] | @tsv'
+```
+
+Not covered: Azure does not check the signature itself, so someone with rights on the App Service
+can still run another image. The look and the topics are not part of the image; they are applied by
+hand with `deploy/azure/mail.sh`.
 
 ## Rulesets
 
@@ -82,7 +116,6 @@ These need something that does not exist yet.
 | --- | --- |
 | Dependency register, lockfile review, 14-day cooldown on lock files, daily audit, quarterly review | with the first plugin, which brings Go and npm dependencies |
 | Per-file coverage floor; lint, format and type check; git hooks | with the first plugin |
-| Image build with provenance attestation, image scan | with our own image |
-| Tests before deploy, build id on the running forum | with the first deployment |
+| Scan of the image for known vulnerabilities | not planned yet |
 | End-to-end tests | with the theme and the login |
-| Release SBOM, `/bump-release`, GitLab mirror | with the first release |
+| SBOM per release in git, `/bump-release`, GitLab mirror | with the first release number |

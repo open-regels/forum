@@ -44,8 +44,12 @@ jobs:
           file: build/Dockerfile
           push: true
           sbom: true
-          build-args: BUILD_SHA=${{ github.sha }}
-          labels: org.opencontainers.image.source=https://github.com/open-regels/forum
+          build-args: |
+            BUILD_SHA=${{ github.sha }}
+            BUILD_RUN=${{ github.run_number }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/open-regels/forum
+            org.opencontainers.image.revision=${{ github.sha }}
           tags: |
             ${{ env.IMAGE }}:sha-${{ github.sha }}
             ${{ env.IMAGE }}:latest
@@ -64,10 +68,21 @@ jobs:
     timeout-minutes: 15
     permissions:
       id-token: write # exchanged for a short-lived Azure token
+      attestations: read # check the signature of the image
     environment:
       name: production
       url: https://community.open-regels.nl
     steps:
+      - name: The image is signed, and built here from this commit
+        env:
+          DIGEST: ${{ needs.publish.outputs.digest }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify "oci://$IMAGE@$DIGEST" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/deploy.yml" \
+            --source-ref refs/heads/main \
+            --source-digest "$GITHUB_SHA"
       - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -85,7 +100,9 @@ jobs:
           EXPECTED: ${{ github.sha }}
         run: |
           for _ in $(seq 60); do
-            running=$(curl -s -m 10 https://open-regels-forum-prod.azurewebsites.net/uploads/branding/build.txt || true)
+            running=$(curl -s -m 10 -H 'Accept-Language: nl_NL' \
+              https://open-regels-forum-prod.azurewebsites.net/answer/api/v1/language/config \
+              | jq -r '.data.ui.forum_build // empty' || true)
             [ "$running" = "$EXPECTED" ] && exit 0
             sleep 10
           done

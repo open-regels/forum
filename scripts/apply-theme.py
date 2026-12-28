@@ -9,6 +9,7 @@ mail server too when FORUM_SMTP_HOST is set, with FORUM_SMTP_USERNAME,
 FORUM_SMTP_PASSWORD and FORUM_SMTP_FROM.
 """
 
+import html
 import json
 import os
 import pathlib
@@ -62,9 +63,14 @@ def main():
         "pass": os.environ.get("FORUM_ADMIN_PASSWORD", "local-only-admin"),
     })["access_token"]
 
+    topics = json.loads(read("topics.json"))
+    links = "\n".join(f'<li><a href="/tags/{t["slug_name"]}">{html.escape(t["display_name"])}</a></li>'
+                      for t in topics)
+    sidebar = read("sidebar.html").replace("<!-- topics.json -->", links)
+
     custom = call("GET", ADMIN + "/siteinfo/custom-css-html", token=token)
     custom.update(custom_css=read("custom.css"), custom_header=read("header.html"),
-                  custom_footer=read("footer.html"), custom_sidebar=read("sidebar.html"))
+                  custom_footer=read("footer.html"), custom_sidebar=sidebar)
     call("PUT", ADMIN + "/siteinfo/custom-css-html", custom, token)
     print("ok: header, footer, sidebar and styles")
 
@@ -89,7 +95,6 @@ def main():
     call("PUT", ADMIN + "/siteinfo/branding", branding, token)
     print("ok: icon in the browser tab")
 
-    topics = json.loads(read("topics.json"))
     slugs = ",".join(topic["slug_name"] for topic in topics)
     found = call("GET", f"{API}/tags?tags={urllib.parse.quote(slugs)}", token=token) or []
     existing = {tag["slug_name"] for tag in found}

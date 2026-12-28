@@ -12,7 +12,10 @@ RUN pip install --no-cache-dir --require-hashes --only-binary :all: -r build/req
 COPY --from=answer /data/i18n answer-i18n
 COPY scripts/build-i18n.py scripts/
 COPY i18n i18n
-RUN python scripts/build-i18n.py answer-i18n /out
+# Which build this is; the forum shows it at the bottom of every page.
+ARG BUILD_SHA=local
+ARG BUILD_RUN=
+RUN BUILD_SHA="$BUILD_SHA" BUILD_RUN="$BUILD_RUN" python scripts/build-i18n.py answer-i18n /out
 
 FROM golang:1.27.5-alpine3.24@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868 AS prepare
 WORKDIR /src
@@ -29,8 +32,6 @@ COPY build/entrypoint.sh /forum-entrypoint.sh
 # The official image runs as root. Ours does not, so /data must belong to this user.
 RUN adduser -D -H -u 10001 forum && chown -R forum:forum /data
 USER forum
-ARG BUILD_SHA=local
-ENV BUILD_SHA=$BUILD_SHA
 # Not 80: an ordinary user may not open that port everywhere.
 EXPOSE 8080
 # Not /healthz: that also answers while Answer is still installing.

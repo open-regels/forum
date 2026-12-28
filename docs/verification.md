@@ -289,7 +289,6 @@ open-regels.nl would have to forward it. A subdomain is simpler.
 
 | Question | Blocks | Proposal |
 | --- | --- | --- |
-| Q1 Topics | Phase 1, content only | Use the eight from the handoff |
 | Q2 Official answer | Phase 4 | Option A |
 | Q3 Catalogue API | Phase 3, the real connection | Start with a mock |
 | Q4 Email domains | Phase 2 | No block (option A) |
@@ -300,6 +299,9 @@ open-regels.nl would have to forward it. A subdomain is simpler.
 | New: texts for privacy, accessibility and reporting a vulnerability | Going live | None |
 
 ## Phase 1: differences from the design
+
+The topics are not the eight of the handoff. The list in `theme/topics.json` was decided on
+28 December 2026 (Q1).
 
 There is no open-regels.nl website. The forum therefore stands on its own: no main menu, the title
 "Community" instead of "Regelbeheer", and no link to a main site (decided on 28 December 2026; replaces

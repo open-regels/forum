@@ -45,6 +45,10 @@ jobs:
         if: always()
         # Pinned by hand, because Renovate does not manage an inline npx argument.
         # No filename: passing one switches the validator to global config rules.
+        env:
+          # npm ignores anything newer, so the validator's own dependencies cannot change under us.
+          # Move the date along with the version, and keep it at least 14 days in the past.
+          npm_config_before: '2026-12-14'
         run: npx --yes --package renovate@44.50.3 renovate-config-validator --strict
       - name: Every image has a digest
         if: always()

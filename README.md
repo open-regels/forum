@@ -3,8 +3,9 @@
 A Q&A forum for people who model, publish and apply rules. It runs on
 [Apache Answer](https://answer.apache.org) with a theme and plugins, without a fork.
 
-**Status:** phase 1 (platform and theme) runs locally. There is no plugin yet, and production is
-prepared but not created ([deploy/azure](deploy/azure/README.md)). Read
+**Status:** live at <https://community.open-regels.nl>, and still under construction. Phase 1 (platform
+and theme) is done; there is no plugin yet. [deploy/azure](deploy/azure/README.md) describes production,
+and [SECURITY-PIPELINE.md](SECURITY-PIPELINE.md#build-provenance) how to see which build runs there. Read
 [docs/verification.md](docs/verification.md) for what Answer can and cannot do, which decisions
 are open, and where the theme differs from the design.
 
@@ -45,10 +46,11 @@ docker compose -f deploy/docker-compose.yml down
 | What | Where | Then |
 | --- | --- | --- |
 | Look, header, footer, sidebar, community rules | `theme/` | `scripts/apply-theme.py` |
-| Topics | `theme/topics.json`, and the list in `theme/sidebar.html` | `scripts/apply-theme.py` |
+| Topics | `theme/topics.json` | `scripts/apply-theme.py` |
 | Dutch texts | `i18n/nl_NL.*.yaml` | start again with `--build` |
 
-The script does not change the description of a topic that already exists in the forum.
+The script does not change the description of a topic that already exists in the forum. A topic that
+you remove stays there as an ordinary tag; delete it by hand if nobody uses it.
 
 When you upgrade Answer, change its version in `build/Dockerfile`. The build fails if one of our
 Dutch texts no longer fits. Check the look by hand: the styles depend on Answer's markup.
