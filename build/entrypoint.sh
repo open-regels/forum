@@ -12,7 +12,5 @@ cp /usr/share/forum/i18n/*.yaml /data/i18n/
 # Answer serves only a few folders under uploads; branding is one of them.
 mkdir -p /data/uploads/branding
 cp /usr/share/forum/branding/* /data/uploads/branding/
-# So that a deployment can see which build answers.
-echo "${BUILD_SHA:-local}" > /data/uploads/branding/build.txt
 
 exec /usr/bin/answer run -C /data/

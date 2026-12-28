@@ -1,5 +1,15 @@
 [
   {
+    "slug_name": "cpsv-ap",
+    "display_name": "CPSV-AP",
+    "description": "Diensten beschrijven volgens CPSV-AP, SHACL-validatie en TTL-export."
+  },
+  {
+    "slug_name": "cprmv",
+    "display_name": "CPRMV",
+    "description": "Core Public Rule Management Vocabulary: regels van de overheid beschrijven, met hun bron en de gebruikte methode."
+  },
+  {
     "slug_name": "dmn",
     "display_name": "DMN",
     "description": "Beslistabellen, FEEL-expressies, hit policies en het testen van beslissingen."
@@ -10,9 +20,19 @@
     "description": "Procesmodellen, events, timers en de koppeling met beslissingen."
   },
   {
-    "slug_name": "cpsv-ap",
-    "display_name": "CPSV-AP",
-    "description": "Diensten beschrijven volgens CPSV-AP, SHACL-validatie en TTL-export."
+    "slug_name": "alef",
+    "display_name": "ALEF",
+    "description": "De tool waarmee u regels in RegelSpraak schrijft, test en uitvoerbaar maakt, voor wendbare wetsuitvoering."
+  },
+  {
+    "slug_name": "regelspraak",
+    "display_name": "RegelSpraak",
+    "description": "De taal om regels op te stellen in leesbaar Nederlands dat een computer kan uitvoeren."
+  },
+  {
+    "slug_name": "regelrecht",
+    "display_name": "RegelRecht",
+    "description": "Een verkennend traject dat Nederlandse wetgeving vastlegt als uitvoerbare code."
   },
   {
     "slug_name": "flint",
@@ -20,23 +40,23 @@
     "description": "Wetteksten interpreteren: handelingen, feiten, plichten en bevoegdheden."
   },
   {
-    "slug_name": "operaton",
-    "display_name": "Operaton",
-    "description": "De procesengine: deployen, tenants, REST-API en foutmeldingen."
-  },
-  {
-    "slug_name": "iou-aansluiten",
-    "display_name": "IOU aansluiten",
-    "description": "Aanvragen, toegang, API-clients, tokens en fair use."
-  },
-  {
-    "slug_name": "ronl-business-api",
-    "display_name": "RONL Business API",
-    "description": "Zaken en beslissingen testen en simuleren via de API."
+    "slug_name": "wwu",
+    "display_name": "Wendbare Wetsuitvoering",
+    "description": "WWU: wetten zo uitvoeren dat de stappen van wettekst tot systeem te volgen zijn en wijzigingen snel zijn te verwerken."
   },
   {
     "slug_name": "linked-data",
     "display_name": "Linked Data",
     "description": "SPARQL, de kennisgraaf, SKOS-begrippen en publiceren in TriplyDB."
+  },
+  {
+    "slug_name": "algemeen",
+    "display_name": "Algemeen",
+    "description": "Vragen die niet bij een ander onderwerp passen."
+  },
+  {
+    "slug_name": "over-dit-forum",
+    "display_name": "Over dit forum",
+    "description": "Ideeën, fouten en vragen over de community zelf."
   }
 ]
