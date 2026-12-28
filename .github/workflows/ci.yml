@@ -1,0 +1,38 @@
+name: CI
+
+# No branches or paths filter on pull_request: `test` is a required check.
+on:
+  pull_request:
+  push:
+    branches:
+      - acc
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    # Required checks match by name. Renaming this job means updating the rulesets.
+    name: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The example settings are valid
+        run: docker compose --env-file deploy/.env.example -f deploy/docker-compose.yml config --quiet
+      - name: A clean clone gives a working forum
+        run: |
+          docker compose -f deploy/docker-compose.yml up -d
+          scripts/check-forum.sh
+      - name: Show the logs
+        if: failure()
+        run: docker compose -f deploy/docker-compose.yml logs --tail 200
