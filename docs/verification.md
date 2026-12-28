@@ -246,7 +246,7 @@ Installation through environment variables always writes `sslmode=disable`
 - Avatars come from `www.gravatar.com` by default, which sends every reader's IP address and a
   hash of email addresses to a third party. Set the default avatar to `system`.
 - The API documentation at `/swagger/` is public by default. Switch it off in `config.yaml`.
-- The container runs as root.
+- The official container runs as root. Solved in phase 1: ours runs as an ordinary user.
 
 ## Plugins
 
@@ -279,7 +279,8 @@ and settings. It should run as a single instance, because its cache is a local f
 | B. Existing AKS cluster | As in the handoff; Answer has a Helm chart | Ingress, certificates and upgrades to manage for one container, on a production cluster |
 | C. VM with Docker Compose | Same set-up as locally | A server to patch |
 
-**Recommendation: A**, with a separate environment for acceptance and production.
+**Decided on 28 December 2026: A**, with Azure Database for PostgreSQL, at
+`community.open-regels.nl`. Only production for now; an acceptance environment is a later choice.
 
 A path such as `/community` is possible, but the path is fixed when the image is built, and
 open-regels.nl would have to forward it. A subdomain is simpler.
@@ -292,8 +293,37 @@ open-regels.nl would have to forward it. A subdomain is simpler.
 | Q2 Official answer | Phase 4 | Option A |
 | Q3 Catalogue API | Phase 3, the real connection | Start with a mock |
 | Q4 Email domains | Phase 2 | No block (option A) |
-| Q5 Hosting and domain | Phase 1, the Azure part | App Service and a subdomain |
 | Q6 Seed content and moderators | Going live | None |
 | Q7 Members of Team IOU | Phase 2 | A new realm role `forum-platformteam` |
 | New: who may log in through SSO | Phase 2 | The rule under "SSO does not mean Overheid" |
-| New: who translates the interface | Phase 1 | Draft here, review by a Dutch-speaking editor |
+| New: who reviews the Dutch texts | Going live | A Dutch-speaking editor |
+| New: texts for privacy, accessibility and reporting a vulnerability | Going live | None |
+
+## Phase 1: differences from the design
+
+There is no open-regels.nl website. The forum therefore stands on its own: no main menu, the title
+"Community" instead of "Regelbeheer", and no link to a main site (decided on 28 December 2026; replaces
+D5 and D6 where they assume one site).
+
+| Screen | Difference | Why |
+| --- | --- | --- |
+| All | The menu also has "Badges", and icons | Part of Answer's own navigation, which we restyle (V1) |
+| All | Noto Sans comes from our own server | Google Fonts would receive the IP address of every reader |
+| All | Links to accessibility and vulnerability reporting are missing | There are no texts yet |
+| All | The community bar is a darker grey, the focus outline has a dark ring around the yellow, and form fields have a darker border | The yellow `#ffb612` is 1.8:1 on white, and WCAG 2.1 (1.4.11) asks for 3:1 |
+| Vragen | Author and time are above the title, not below | Moving them with CSS makes the keyboard order differ from what one sees |
+| Vragen | No topic chips above the list; the topics are in the sidebar, without counts | The page has no slot there, and the sidebar is fixed HTML |
+| Vragen | "Score" is under "Meer" | Answer shows four sort buttons |
+| Beheer | The administration keeps Answer's own menu on the left | The horizontal bar is for the public menu only |
+| Vraag | Votes are below the text, not beside it | Answer's markup |
+| Vraag | The label "Best answer" is English | Fixed text in Answer |
+| Vraag stellen | One field for topic and extra tags; no sidebar | V3 |
+| Onderwerpen | Topics and other tags in one list; topics have a blue top edge | Answer sorts them together |
+| Gebruikers | No filter | V7 |
+| Inloggen | One column, without the explanation for government staff | Follows with the login in phase 2 |
+
+The Dutch covers everything that readers and authors see. The administration screens, the descriptions
+of badges and the screen for personal access tokens are still in English.
+
+Phase 1 needs no official plugin, so the image adds only files to the official one. The local Keycloak
+is the one of `ronl-business-api`, not a second one in this repository.
