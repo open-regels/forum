@@ -1,0 +1,52 @@
+# Local development stack. Not for production: the fallback passwords below only
+# protect containers that listen on this machine. Override them in deploy/.env.
+name: forum
+
+services:
+  answer:
+    # Pinned by tag and digest; see "Versions" in README.md.
+    image: apache/answer:2.0.4@sha256:3ac15158b418508290f1ea5d1494b6f528fdb92463a307dd0ac7a57cb8eefa33
+    restart: on-failure
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FORUM_PORT:-9080}:80"
+    environment:
+      TZ: Europe/Amsterdam
+      # Unattended installation. Only used while /data/conf/config.yaml is absent.
+      AUTO_INSTALL: "true"
+      DB_TYPE: postgres
+      DB_HOST: postgres:5432
+      DB_NAME: ${POSTGRES_DB:-answer}
+      DB_USERNAME: ${POSTGRES_USER:-answer}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-local-only-postgres}
+      LANGUAGE: ${FORUM_LANGUAGE:-nl_NL}
+      SITE_NAME: ${FORUM_SITE_NAME:-Community regels.overheid.nl}
+      SITE_URL: ${FORUM_SITE_URL:-http://localhost:9080}
+      CONTACT_EMAIL: ${FORUM_CONTACT_EMAIL:-beheer@example.org}
+      ADMIN_NAME: ${FORUM_ADMIN_NAME:-beheerder}
+      ADMIN_PASSWORD: ${FORUM_ADMIN_PASSWORD:-local-only-admin}
+      ADMIN_EMAIL: ${FORUM_ADMIN_EMAIL:-beheerder@example.org}
+      EXTERNAL_CONTENT_DISPLAY: ask_before_display
+    volumes:
+      - answer-data:/data
+
+  postgres:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    restart: on-failure
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-answer}
+      POSTGRES_USER: ${POSTGRES_USER:-answer}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only-postgres}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+volumes:
+  answer-data:
+  postgres-data:
