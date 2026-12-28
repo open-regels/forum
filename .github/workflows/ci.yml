@@ -37,6 +37,11 @@ jobs:
         run: |
           scripts/apply-theme.py
           scripts/apply-theme.py
+      - name: A shared link shows our name and description
+        run: |
+          page=$(curl -s http://localhost:9080/)
+          grep -q 'property="og:title" name="twitter:title" content="Open Regels Community"' <<< "$page"
+          grep -q 'property="og:description" content="Voor iedereen die regels' <<< "$page"
       # Answer's own installation breaks the first registration; build/prepare repairs it.
       - name: The first visitor can register
         run: |

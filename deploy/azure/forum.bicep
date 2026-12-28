@@ -215,7 +215,7 @@ resource app 'Microsoft.Web/sites@2024-04-01' = {
       DB_PASSWORD: '@Microsoft.KeyVault(VaultName=${vault.name};SecretName=${vault::database.name})'
       // Below here: only used while the database is empty.
       LANGUAGE: 'nl_NL'
-      SITE_NAME: 'Community open-regels.nl'
+      SITE_NAME: 'Open Regels Community'
       SITE_URL: 'https://${hostName}'
       CONTACT_EMAIL: adminEmail
       ADMIN_NAME: 'beheerder'
