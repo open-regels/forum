@@ -1,0 +1,9 @@
+# Only what build/Dockerfile copies.
+*
+!build/requirements.txt
+!build/entrypoint.sh
+!build/prepare
+!i18n
+!scripts/build-i18n.py
+!theme/fonts
+!theme/images

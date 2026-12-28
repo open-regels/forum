@@ -1,2 +1,7 @@
 # design-handoff reference material — port content into the app, never commit the folder itself
 docs/*-handoff/
+
+# local settings and secrets
+.env
+.env.*
+!.env.example

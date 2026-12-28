@@ -1,0 +1,42 @@
+[
+  {
+    "slug_name": "dmn",
+    "display_name": "DMN",
+    "description": "Beslistabellen, FEEL-expressies, hit policies en het testen van beslissingen."
+  },
+  {
+    "slug_name": "bpmn",
+    "display_name": "BPMN",
+    "description": "Procesmodellen, events, timers en de koppeling met beslissingen."
+  },
+  {
+    "slug_name": "cpsv-ap",
+    "display_name": "CPSV-AP",
+    "description": "Diensten beschrijven volgens CPSV-AP, SHACL-validatie en TTL-export."
+  },
+  {
+    "slug_name": "flint",
+    "display_name": "FLINT",
+    "description": "Wetteksten interpreteren: handelingen, feiten, plichten en bevoegdheden."
+  },
+  {
+    "slug_name": "operaton",
+    "display_name": "Operaton",
+    "description": "De procesengine: deployen, tenants, REST-API en foutmeldingen."
+  },
+  {
+    "slug_name": "iou-aansluiten",
+    "display_name": "IOU aansluiten",
+    "description": "Aanvragen, toegang, API-clients, tokens en fair use."
+  },
+  {
+    "slug_name": "ronl-business-api",
+    "display_name": "RONL Business API",
+    "description": "Zaken en beslissingen testen en simuleren via de API."
+  },
+  {
+    "slug_name": "linked-data",
+    "display_name": "Linked Data",
+    "description": "SPARQL, de kennisgraaf, SKOS-begrippen en publiceren in TriplyDB."
+  }
+]
