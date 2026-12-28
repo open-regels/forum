@@ -3,7 +3,8 @@
 A Q&A forum for people who model, publish and apply rules. It runs on
 [Apache Answer](https://answer.apache.org) with a theme and plugins, without a fork.
 
-**Status:** phase 1 (platform and theme) runs locally. There is no plugin or deployment yet. Read
+**Status:** phase 1 (platform and theme) runs locally. There is no plugin yet, and production is
+prepared but not created ([deploy/azure](deploy/azure/README.md)). Read
 [docs/verification.md](docs/verification.md) for what Answer can and cannot do, which decisions
 are open, and where the theme differs from the design.
 
@@ -57,7 +58,7 @@ Dutch texts no longer fits. Check the look by hand: the styles depend on Answer'
 | Path | Contents |
 | --- | --- |
 | `build/` | Image: Answer with our language files and font |
-| `deploy/` | Local stack |
+| `deploy/` | Local stack, and production on Azure in `deploy/azure/` |
 | `i18n/` | Dutch texts that Answer lacks |
 | `scripts/` | Apply the theme, build the language files, check a running forum |
 | `theme/` | Styles, HTML, topics, community rules, font and icon |

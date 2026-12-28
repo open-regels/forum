@@ -14,14 +14,26 @@ COPY scripts/build-i18n.py scripts/
 COPY i18n i18n
 RUN python scripts/build-i18n.py answer-i18n /out
 
+FROM golang:1.27.5-alpine3.24@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868 AS prepare
+WORKDIR /src
+COPY build/prepare/go.mod build/prepare/go.sum ./
+RUN go mod download
+COPY build/prepare/main.go ./
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /forum-prepare .
+
 FROM answer
+COPY --from=prepare /forum-prepare /usr/bin/forum-prepare
 COPY --from=i18n /out /usr/share/forum/i18n
 COPY theme/fonts/*.woff2 theme/images/*.png /usr/share/forum/branding/
 COPY build/entrypoint.sh /forum-entrypoint.sh
 # The official image runs as root. Ours does not, so /data must belong to this user.
 RUN adduser -D -H -u 10001 forum && chown -R forum:forum /data
 USER forum
+ARG BUILD_SHA=local
+ENV BUILD_SHA=$BUILD_SHA
+# Not 80: an ordinary user may not open that port everywhere.
+EXPOSE 8080
 # Not /healthz: that also answers while Answer is still installing.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s \
-  CMD curl -fsS http://localhost/answer/api/v1/siteinfo > /dev/null || exit 1
+  CMD curl -fsS http://localhost:8080/answer/api/v1/siteinfo > /dev/null || exit 1
 ENTRYPOINT ["/forum-entrypoint.sh"]

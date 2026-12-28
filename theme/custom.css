@@ -92,6 +92,9 @@ div:has(> .main-mx-with) { padding-inline: 0 !important; }
 /* Asking a question starts from the sidebar, so not also from the bar */
 @media (min-width: 1200px) { #header a[href^="/questions/add"] { display: none !important; } }
 
+/* Notice while the forum is under construction */
+.or-notice { margin: 0; padding: 10px 16px; background: var(--focus); color: var(--ink); text-align: center; }
+
 /* Buttons, tags and panels */
 .form-control, .form-select, .md-editor-wrap { border-color: var(--line); }
 .btn-primary { --bs-btn-bg: var(--dblue); --bs-btn-border-color: var(--dblue); --bs-btn-hover-bg: var(--blue); --bs-btn-hover-border-color: var(--blue); --bs-btn-active-bg: var(--blue); --bs-btn-active-border-color: var(--blue); font-weight: 600; }

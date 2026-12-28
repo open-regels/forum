@@ -4,7 +4,9 @@
 Usage: scripts/apply-theme.py [base URL]
 
 Reads FORUM_ADMIN_EMAIL and FORUM_ADMIN_PASSWORD; the defaults are those of the
-local stack. Existing tags keep the description they have in the forum.
+local stack. Existing tags keep the description they have in the forum. Sets up the
+mail server too when FORUM_SMTP_HOST is set, with FORUM_SMTP_USERNAME,
+FORUM_SMTP_PASSWORD and FORUM_SMTP_FROM.
 """
 
 import json
@@ -94,12 +96,32 @@ def main():
     policies = call("GET", ADMIN + "/siteinfo/polices", token=token)  # Answer's spelling
     rules = read("rules.html")
     policies.update(terms_of_service_original_text=rules, terms_of_service_parsed_text=rules)
+    privacy = read("privacy.html")
+    if "[" in privacy:
+        print("skipped: the privacy text still has [blanks]")
+    else:
+        policies.update(privacy_policy_original_text=privacy, privacy_policy_parsed_text=privacy)
     call("PUT", ADMIN + "/siteinfo/polices", policies, token)
     print("ok: community rules")
+
+    # Until the launch, together with the notice in header.html.
+    seo = call("GET", ADMIN + "/siteinfo/seo", token=token)
+    seo["robots"] = "User-agent: *\nDisallow: /\n"
+    call("PUT", ADMIN + "/siteinfo/seo", seo, token)
+    print("ok: closed to search engines")
 
     call("PUT", ADMIN + "/siteinfo/users-settings",
          {"default_avatar": "system", "gravatar_base_url": ""}, token)
     print("ok: no avatars from Gravatar")
+
+    if os.environ.get("FORUM_SMTP_HOST"):
+        call("PUT", ADMIN + "/setting/smtp", {
+            "from_email": os.environ["FORUM_SMTP_FROM"], "from_name": "Community open-regels",
+            "smtp_host": os.environ["FORUM_SMTP_HOST"], "smtp_port": 587, "encryption": "TLS",
+            "smtp_username": os.environ["FORUM_SMTP_USERNAME"],
+            "smtp_password": os.environ["FORUM_SMTP_PASSWORD"],
+            "smtp_authentication": True}, token)
+        print("ok: mail server")
 
 
 if __name__ == "__main__":
