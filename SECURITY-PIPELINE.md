@@ -15,12 +15,13 @@ integration branch and `main` is production. There is no acceptance environment 
 For an admin of the `open-regels` organisation. Tick them off here, with the date.
 
 - [x] `SEMGREP_APP_TOKEN` is a repository secret (28 December 2026).
-- [ ] Renovate's onboarding pull request (#2) is closed, once `renovate.json` is on `acc`.
-- [ ] Dependabot alerts are enabled. Renovate's fast route for security fixes needs them.
-- [ ] Secret scanning and push protection are enabled. They were off on 28 December 2026.
+- [x] Renovate's onboarding pull request (#2) is closed (28 December 2026).
+- [x] Dependabot alerts are enabled (28 December 2026). Renovate's fast route for security fixes
+      needs them.
+- [x] Secret scanning and push protection are enabled (28 December 2026).
       Check: `gh api repos/open-regels/forum --jq .security_and_analysis`
-- [ ] The issue labels `security`, `dependencies` and `ci` exist.
-- [ ] The rulesets are active, after `audit`, `scan` and `test` have each reported once
+- [x] The issue labels `security`, `dependencies` and `ci` exist (28 December 2026).
+- [x] The rulesets are active (28 December 2026)
       (see [Rulesets](#rulesets)).
 
 ## Pinned
@@ -28,7 +29,10 @@ For an admin of the `open-regels` organisation. Tick them off here, with the dat
 | Dependency | Pin | Maintained by |
 | --- | --- | --- |
 | GitHub Actions | commit hash, in `.github/workflows/` | Renovate |
-| Images of Answer and PostgreSQL | tag and digest, in `deploy/docker-compose.yml` | Renovate; minor and major versions of Answer wait for approval |
+| Images of Answer, Python (build only) and PostgreSQL | tag and digest, in `build/Dockerfile` and `deploy/docker-compose.yml` | Renovate; minor and major versions of Answer wait for approval |
+| PyYAML (build only) | version and hashes, in `build/requirements.txt` | Renovate |
+| Noto Sans | `@fontsource-variable/noto-sans` 5.3.1, copied to `theme/fonts/` | by hand |
+| Icon | copy of the avatar of the GitHub organisation `open-regels`, in `theme/images/` | by hand |
 | Node.js | `node-version` in `zizmor.yml` | Renovate |
 | zizmor | `version` in `zizmor.yml` | Renovate; merge the action's update first |
 | semgrep | `semgrep==` in `semgrep.yml` | by hand |
@@ -42,9 +46,9 @@ the tools themselves.
 
 | Check | Workflow | Covers |
 | --- | --- | --- |
-| `audit` | `zizmor.yml` | the workflows, `renovate.json`, and a digest on every image in `deploy/` |
+| `audit` | `zizmor.yml` | the workflows, `renovate.json`, and a digest on every image in `build/` and `deploy/` |
 | `scan` | `semgrep.yml` | Semgrep Code and Supply Chain |
-| `test` | `ci.yml` | a clean clone gives a working forum: right version, in Dutch, administrator can log in |
+| `test` | `ci.yml` | a clean clone gives a working forum: right version, in Dutch, administrator can log in, and the theme applies twice |
 
 They run on every pull request and on `acc` and `main`, without a filter on branches or paths,
 so no pull request can skip them. Required checks match by job name: renaming a job means

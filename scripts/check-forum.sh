@@ -10,10 +10,10 @@ set -euo pipefail
 base=${1:-http://localhost:9080}
 email=${FORUM_ADMIN_EMAIL:-beheerder@example.org}
 password=${FORUM_ADMIN_PASSWORD:-local-only-admin}
-compose=$(dirname "$0")/../deploy/docker-compose.yml
+dockerfile=$(dirname "$0")/../build/Dockerfile
 
-version=$(sed -nE 's/^ *image: apache\/answer:([^@]+)@.*/\1/p' "$compose")
-[ -n "$version" ] || { echo "No Answer version found in $compose" >&2; exit 1; }
+version=$(sed -nE 's/^FROM apache\/answer:([^@]+)@.*/\1/p' "$dockerfile")
+[ -n "$version" ] || { echo "No Answer version found in $dockerfile" >&2; exit 1; }
 
 info=
 for _ in $(seq 60); do
@@ -28,6 +28,11 @@ echo "ok: Answer $version runs"
 language=$(jq -r '.data.interface.language' <<< "$info")
 [ "$language" = nl_NL ] || { echo "The language is $language, not nl_NL" >&2; exit 1; }
 echo "ok: the language is nl_NL"
+
+tag_label=$(curl -s --max-time 5 -H 'Accept-Language: nl_NL' "$base/answer/api/v1/language/config" \
+  | jq -r '.data.header.nav.tag // .data.ui.header.nav.tag')
+[ "$tag_label" = Onderwerpen ] || { echo "Our Dutch texts are missing: $tag_label" >&2; exit 1; }
+echo "ok: our Dutch texts are in use"
 
 reason=$(jq -n --arg e "$email" --arg p "$password" '{e_mail: $e, pass: $p}' \
   | curl -s --max-time 10 -H 'Content-Type: application/json' --data-binary @- \

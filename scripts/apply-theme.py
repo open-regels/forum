@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Apply theme/ to a running forum through Answer's admin API. Safe to repeat.
+
+Usage: scripts/apply-theme.py [base URL]
+
+Reads FORUM_ADMIN_EMAIL and FORUM_ADMIN_PASSWORD; the defaults are those of the
+local stack. Existing tags keep the description they have in the forum.
+"""
+
+import json
+import os
+import pathlib
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+THEME = pathlib.Path(__file__).resolve().parent.parent / "theme"
+BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:9080").rstrip("/")
+API = "/answer/api/v1"
+ADMIN = "/answer/admin/api"
+MAX_FIELD = 65536  # Answer refuses longer custom HTML and CSS
+
+
+def call(method, path, body=None, token=None):
+    if urllib.parse.urlsplit(BASE).scheme not in ("http", "https"):
+        sys.exit("The base URL must start with http:// or https://")
+    request = urllib.request.Request(BASE + path, method=method)
+    request.add_header("Content-Type", "application/json")
+    if token:
+        request.add_header("Authorization", token)
+    data = json.dumps(body).encode() if body is not None else None
+    try:
+        # The scheme is checked above, so file:// and the like cannot get here.
+        # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
+        with urllib.request.urlopen(request, data, timeout=15) as response:
+            return json.load(response)["data"]
+    except urllib.error.HTTPError as error:
+        sys.exit(f"{method} {path} failed: {error.code} {error.read().decode(errors='replace')}")
+
+
+def read(name):
+    text = (THEME / name).read_text(encoding="utf-8")
+    if len(text) > MAX_FIELD:
+        sys.exit(f"theme/{name} is longer than {MAX_FIELD} characters")
+    return text
+
+
+def main():
+    token = call("POST", API + "/user/login/email", {
+        "e_mail": os.environ.get("FORUM_ADMIN_EMAIL", "beheerder@example.org"),
+        "pass": os.environ.get("FORUM_ADMIN_PASSWORD", "local-only-admin"),
+    })["access_token"]
+
+    custom = call("GET", ADMIN + "/siteinfo/custom-css-html", token=token)
+    custom.update(custom_css=read("custom.css"), custom_header=read("header.html"),
+                  custom_footer=read("footer.html"), custom_sidebar=read("sidebar.html"))
+    call("PUT", ADMIN + "/siteinfo/custom-css-html", custom, token)
+    print("ok: header, footer, sidebar and styles")
+
+    theme = call("GET", ADMIN + "/siteinfo/theme", token=token)
+    settings = theme["theme_config"].setdefault(theme["theme"], {})
+    settings.update(navbar_style="#e2e8f0", primary_color="#01689b")
+    call("PUT", ADMIN + "/siteinfo/theme", {
+        "theme": theme["theme"], "theme_config": theme["theme_config"],
+        "color_scheme": "light", "layout": "Full-width"}, token)
+    print("ok: colours")
+
+    branding = call("GET", ADMIN + "/siteinfo/branding", token=token)
+    # The image puts this file in place, see build/entrypoint.sh.
+    # A full URL, because Answer also uses it in link previews on other sites.
+    site_url = call("GET", ADMIN + "/siteinfo/general", token=token)["site_url"]
+    icon = site_url + "/uploads/branding/open-regels.png"
+    branding.update(favicon=icon, square_icon=icon)
+    call("PUT", ADMIN + "/siteinfo/branding", branding, token)
+    print("ok: icon in the browser tab")
+
+    topics = json.loads(read("topics.json"))
+    slugs = ",".join(topic["slug_name"] for topic in topics)
+    found = call("GET", f"{API}/tags?tags={urllib.parse.quote(slugs)}", token=token) or []
+    existing = {tag["slug_name"] for tag in found}
+    for topic in topics:
+        if topic["slug_name"] not in existing:
+            call("POST", API + "/tag", {
+                "slug_name": topic["slug_name"], "display_name": topic["display_name"],
+                "original_text": topic["description"]}, token)
+    tags = call("GET", ADMIN + "/siteinfo/tag", token=token)
+    call("PUT", ADMIN + "/siteinfo/tag", {
+        "recommend_tags": [{"slug_name": t["slug_name"], "display_name": t["display_name"]}
+                           for t in topics],
+        "reserved_tags": tags.get("reserved_tags") or [], "required_tag": True}, token)
+    print(f"ok: {len(topics)} topics, {len(topics) - len(existing)} new, one required")
+
+    policies = call("GET", ADMIN + "/siteinfo/polices", token=token)  # Answer's spelling
+    rules = read("rules.html")
+    policies.update(terms_of_service_original_text=rules, terms_of_service_parsed_text=rules)
+    call("PUT", ADMIN + "/siteinfo/polices", policies, token)
+    print("ok: community rules")
+
+    call("PUT", ADMIN + "/siteinfo/users-settings",
+         {"default_avatar": "system", "gravatar_base_url": ""}, token)
+    print("ok: no avatars from Gravatar")
+
+
+if __name__ == "__main__":
+    main()

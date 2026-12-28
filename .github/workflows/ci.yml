@@ -31,8 +31,12 @@ jobs:
         run: docker compose --env-file deploy/.env.example -f deploy/docker-compose.yml config --quiet
       - name: A clean clone gives a working forum
         run: |
-          docker compose -f deploy/docker-compose.yml up -d
+          docker compose -f deploy/docker-compose.yml up -d --build
           scripts/check-forum.sh
+      - name: The theme applies, also a second time
+        run: |
+          scripts/apply-theme.py
+          scripts/apply-theme.py
       - name: Show the logs
         if: failure()
         run: docker compose -f deploy/docker-compose.yml logs --tail 200

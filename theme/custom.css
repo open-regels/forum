@@ -1,0 +1,145 @@
+/* Theme of the community forum, applied by scripts/apply-theme.py.
+   Classes that start with "or-" are ours (header.html, footer.html, sidebar.html).
+   Selectors start with #root where Answer loads its own rule after ours.
+   All other selectors follow the markup of Answer 2.0.4: check them at every upgrade. */
+@font-face {
+  font-family: "Noto Sans";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/uploads/branding/noto-sans-latin-wght-normal.woff2") format("woff2");
+}
+
+:root,
+[data-bs-theme="light"] {
+  color-scheme: light;
+  --brown: #673327;
+  --blue: #154273;
+  --dblue: #01689b;
+  --g50: #f8fafc;
+  --g100: #f1f5f9;
+  --g200: #e2e8f0;
+  --g300: #cbd5e1;
+  --g500: #5b6b80;
+  --line: #8796ab; /* 3:1 on white, for borders that matter */
+  --ink: #0f172a;
+  --green: #2f7a0a;
+  --focus: #ffb612;
+  --bs-body-font-family: RijksSans, "Noto Sans", Calibri, Verdana, Arial, sans-serif;
+  --bs-body-color: var(--ink);
+  --bs-secondary-color: var(--g500);
+  --bs-secondary-rgb: 91, 107, 128;
+  --bs-link-color: var(--dblue);
+  --bs-link-color-rgb: 1, 104, 155;
+  --bs-link-hover-color: var(--blue);
+  --bs-link-hover-color-rgb: 21, 66, 115;
+}
+
+body { font-family: var(--bs-body-font-family); }
+h1, h2, h3, h4, h5, h6, .h3 { color: var(--blue); font-weight: 600; }
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible,
+#root #sideNav .nav-link:focus-visible,
+.btn:focus-visible {
+  /* Yellow alone is 1.8:1 on white. The dark ring shows on light, the yellow on brown. */
+  outline: 3px solid var(--ink) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus) !important;
+}
+
+/* Site header */
+.or-wrap { max-width: 1200px; margin: 0 auto; padding-inline: 16px; }
+.or-logo { display: flex; justify-content: center; align-items: flex-start; gap: 10px; height: 76px; background: #fff; }
+.or-lint { width: 44px; height: 76px; background: var(--blue); display: grid; place-items: center; }
+.or-logo-text { font-size: 13px; line-height: 1.3; padding-top: 22px; }
+.or-band { background: var(--brown); border-radius: 0 48px 0 0; }
+.or-band .or-wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; min-height: 76px; padding-block: 12px; }
+.or-title, .or-title:hover { color: #fff; font-size: clamp(24px, 3vw, 30px); font-weight: 600; }
+.or-search { display: flex; width: min(360px, 100%); }
+.or-search input { flex: 1; min-width: 0; height: 44px; border: 0; border-radius: 48px 0 0 48px; padding: 0 18px; font-size: 16px; color: var(--ink); background: #fff; }
+.or-search button { width: 52px; height: 44px; border: 0; border-left: 1px solid var(--g300); border-radius: 0 48px 48px 0; background: #fff; display: grid; place-items: center; }
+
+/* Answer's own bar. On small screens it keeps its menu, search and account. */
+#root #header { background: var(--g200) !important; box-shadow: none; border-bottom: 1px solid var(--line); }
+#root #header .navbar-brand { display: none; }
+#root #header .answer-navBar { margin-right: auto !important; }
+
+/* From 992px, side navigation and account form one community bar. Only on pages with
+   the public menu, #sideNav: the administration has #adminSideNav in the same
+   #pcSideNav, and keeps its menu on the left. */
+@media (min-width: 992px) {
+  #root #header { padding: 0; }
+  #root #header form { display: none !important; }
+  #root:has(#pcSideNav > #sideNav) #header { position: relative; height: 60px; margin-bottom: -60px; padding: 0; background: transparent !important; border: 0; pointer-events: none; }
+  #root #header > div { max-width: 1200px; margin: 0 auto; padding-inline: 16px !important; height: 60px; justify-content: flex-end; }
+  #root:has(#pcSideNav > #sideNav) #header > div > * { pointer-events: auto; }
+  #root:has(#pcSideNav > #sideNav) #header .answer-navBar { display: none; }
+  div:has(> #pcSideNav > #sideNav) { flex-direction: column; }
+  #root #pcSideNav:has(> #sideNav) { position: static !important; width: 100%; height: auto; min-height: 60px; overflow: visible; padding: 0 !important; background: var(--g200); border: 0 !important; border-bottom: 1px solid var(--line) !important; }
+  #root #sideNav { max-width: 1200px; margin: 0 auto; padding: 8px 330px 8px 16px; flex-direction: row !important; align-items: center; gap: 4px; }
+  /* The heading "Moderatie": its two links speak for themselves in a row */
+  #root #sideNav > div { display: none; }
+  #root #sideNav .nav-link:hover { background: #fff; color: var(--blue); }
+  #root #sideNav .nav-link { color: var(--ink); padding: 10px 14px; border-radius: 4px; }
+  #root #sideNav .nav-link.active { background: #fff; color: var(--blue); font-weight: 600; box-shadow: inset 0 -3px 0 var(--blue); }
+}
+div:has(> .main-mx-with) { padding-inline: 0 !important; }
+#root .main-mx-with { max-width: 1200px; padding-inline: 16px; }
+#root .answer-container { min-height: 60vh; }
+
+/* Asking a question starts from the sidebar, so not also from the bar */
+@media (min-width: 1200px) { #header a[href^="/questions/add"] { display: none !important; } }
+
+/* Buttons, tags and panels */
+.form-control, .form-select, .md-editor-wrap { border-color: var(--line); }
+.btn-primary { --bs-btn-bg: var(--dblue); --bs-btn-border-color: var(--dblue); --bs-btn-hover-bg: var(--blue); --bs-btn-hover-border-color: var(--blue); --bs-btn-active-bg: var(--blue); --bs-btn-active-border-color: var(--blue); font-weight: 600; }
+.btn-outline-primary { --bs-btn-color: var(--dblue); --bs-btn-border-color: var(--dblue); --bs-btn-hover-bg: var(--dblue); --bs-btn-hover-border-color: var(--dblue); --bs-btn-active-bg: var(--blue); --bs-btn-active-border-color: var(--blue); }
+.or-side .btn { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; }
+.badge-tag { background: #e8f1f8; color: var(--blue); padding: 3px 10px; }
+.badge-tag:hover { background: #d3e4f1; color: var(--blue); }
+.badge-tag-required, .badge-tag-required:hover { background: var(--blue); color: #fff; font-weight: 400; }
+.or-panel, .page-right-side .card { border: 1px solid var(--g200); border-radius: 8px; padding: 20px 22px; background: #fff; margin-bottom: 20px; }
+.page-right-side .card > * { padding-inline: 0; background: none; }
+.or-tint { background: var(--g100); border-color: var(--g100); }
+.or-panel h2 { font-size: 19px; margin: 0 0 10px; }
+.or-panel p { font-size: 15px; margin: 0; }
+.or-panel ul, .or-footer ul { list-style: none; margin: 0; padding: 0; }
+.or-panel li { padding: 7px 0; border-bottom: 1px solid var(--g200); font-size: 15px; }
+.or-panel li:last-child { border: 0; }
+
+/* Question list: numbers in a column on the left */
+.btn-group .btn-outline-secondary.active { background: var(--g100); color: var(--blue); border-color: var(--g300); font-weight: 600; }
+.page-main li.list-group-item h5 { font-size: 19px; }
+.page-main li.list-group-item h5 a { color: var(--dblue) !important; }
+.page-main li.list-group-item h5 a:hover { text-decoration: underline; }
+.page-main .text-bg-success { background: var(--green) !important; border-radius: 4px !important; }
+@media (min-width: 768px) {
+  .page-main li.list-group-item:has(.question-tags) { display: grid; grid-template-columns: 140px minmax(0, 1fr); column-gap: 18px; }
+  .page-main li.list-group-item:has(.question-tags) > * { grid-column: 2; }
+  .page-main li.list-group-item:has(.question-tags) > :last-child { grid-column: 1; grid-row: 1 / span 5; }
+  .page-main li.list-group-item:has(.question-tags) > :last-child > div { flex-direction: column; align-items: flex-end !important; gap: 6px; }
+  .page-main li.list-group-item:has(.question-tags) > :last-child > div > * { margin-left: 0 !important; white-space: nowrap; }
+  .page-main li.list-group-item:has(.question-tags) > :last-child .bi:not(.bi-check-circle-fill) { display: none; }
+}
+
+/* Question page */
+.questionDetailPage h1 a { color: var(--blue) !important; }
+.answer-item:has(.badge.bg-success) { background: #f4faf0; border-radius: 8px; padding-inline: 18px; }
+.badge.bg-success { background: var(--green) !important; }
+.fmt pre { background: var(--ink); color: #e2e8f0; border-radius: 8px; }
+.fmt pre code { color: inherit; }
+
+/* Topics */
+.card:has(.badge-tag-required) { border-top: 4px solid var(--blue); }
+
+/* Footer. Answer's own line stays below the page, above ours. */
+.or-footer { background: var(--brown); color: #fff; border-radius: 0 0 0 48px; }
+.or-footer .or-wrap { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding-block: 36px 44px; }
+.or-tagline { font-size: clamp(22px, 2.6vw, 28px); font-style: italic; line-height: 1.3; }
+.or-footer h2 { color: #fff; font-size: 22px; font-weight: 400; }
+.or-footer a { color: #fff; text-decoration: underline; }
+.or-footer li { margin: 6px 0; }
+#root { min-height: 0; }
+@media (max-width: 900px) { .or-footer .or-wrap { grid-template-columns: minmax(0, 1fr); } }

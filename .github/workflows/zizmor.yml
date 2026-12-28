@@ -49,9 +49,9 @@ jobs:
       - name: Every image has a digest
         if: always()
         run: |
-          images=$(grep -rnE '^[[:space:]]*image:' deploy)
+          images=$(grep -rnE '^[[:space:]]*image:|^FROM [^ ]*[:/]' deploy build)
           echo "$images"
-          if echo "$images" | grep -vE '@sha256:[a-f0-9]{64}[[:space:]]*$'; then
+          if echo "$images" | grep -vE '@sha256:[a-f0-9]{64}( AS [a-z0-9]+)?[[:space:]]*$'; then
             echo '::error::The images above have no digest.'
             exit 1
           fi

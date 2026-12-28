@@ -1,0 +1,87 @@
+# Dutch e-mails. See nl_NL.ui.yaml.
+
+backend.email_tpl.change_email.title.other: "[{{.SiteName}}] Bevestig uw nieuwe e-mailadres"
+backend.email_tpl.change_email.body.other: |
+  Bevestig uw nieuwe e-mailadres voor {{.SiteName}} met deze link:<br>
+  <a href='{{.ChangeEmailUrl}}' target='_blank'>{{.ChangeEmailUrl}}</a><br><br>
+
+  Heeft u dit niet aangevraagd? Dan hoeft u niets te doen.<br><br>
+
+  --<br>
+  Deze e-mail is automatisch verstuurd. Niemand leest uw antwoord op deze e-mail.
+backend.email_tpl.new_answer.title.other: "[{{.SiteName}}] {{.DisplayName}} heeft uw vraag beantwoord"
+backend.email_tpl.new_answer.body.other: |
+  <a href='{{.AnswerUrl}}'>{{.QuestionTitle}}</a><br><br>
+
+  {{.DisplayName}}:<br>
+  <blockquote>{{.AnswerSummary}}</blockquote><br>
+  <a href='{{.AnswerUrl}}'>Bekijk het antwoord op {{.SiteName}}</a><br><br>
+
+  --<br>
+  Deze e-mail is automatisch verstuurd. Niemand leest uw antwoord op deze e-mail.<br><br>
+
+  <small><a href='{{.UnsubscribeUrl}}'>Afmelden</a></small>
+backend.email_tpl.invited_you_to_answer.title.other: "[{{.SiteName}}] {{.DisplayName}} vraagt u om te antwoorden"
+backend.email_tpl.invited_you_to_answer.body.other: |
+  <a href='{{.InviteUrl}}'>{{.QuestionTitle}}</a><br><br>
+
+  {{.DisplayName}}:<br>
+  <blockquote>Ik denk dat u het antwoord misschien weet.</blockquote><br>
+  <a href='{{.InviteUrl}}'>Bekijk de vraag op {{.SiteName}}</a><br><br>
+
+  --<br>
+  Deze e-mail is automatisch verstuurd. Niemand leest uw antwoord op deze e-mail.<br><br>
+
+  <small><a href='{{.UnsubscribeUrl}}'>Afmelden</a></small>
+backend.email_tpl.new_comment.title.other: "[{{.SiteName}}] {{.DisplayName}} heeft op uw bericht gereageerd"
+backend.email_tpl.new_comment.body.other: |
+  <a href='{{.CommentUrl}}'>{{.QuestionTitle}}</a><br><br>
+
+  {{.DisplayName}}:<br>
+  <blockquote>{{.CommentSummary}}</blockquote><br>
+  <a href='{{.CommentUrl}}'>Bekijk de reactie op {{.SiteName}}</a><br><br>
+
+  --<br>
+  Deze e-mail is automatisch verstuurd. Niemand leest uw antwoord op deze e-mail.<br><br>
+
+  <small><a href='{{.UnsubscribeUrl}}'>Afmelden</a></small>
+backend.email_tpl.new_question.title.other: "[{{.SiteName}}] Nieuwe vraag: {{.QuestionTitle}}"
+backend.email_tpl.new_question.body.other: |
+  <a href='{{.QuestionUrl}}'>{{.QuestionTitle}}</a><br>
+  <small>{{.Tags}}</small><br><br>
+
+  --<br>
+  Deze e-mail is automatisch verstuurd. Niemand leest uw antwoord op deze e-mail.<br><br>
+
+  <small><a href='{{.UnsubscribeUrl}}'>Afmelden</a></small>
+backend.email_tpl.pass_reset.title.other: "[{{.SiteName }}] Nieuw wachtwoord kiezen"
+backend.email_tpl.pass_reset.body.other: |
+  Iemand heeft een nieuw wachtwoord aangevraagd voor uw account op {{.SiteName}}.<br><br>
+
+  Heeft u dit niet gedaan? Dan hoeft u niets te doen.<br><br>
+
+  Kies een nieuw wachtwoord met deze link:<br>
+  <a href='{{.PassResetUrl}}' target='_blank'>{{.PassResetUrl}}</a>
+  <br><br>
+
+  --<br>
+  Deze e-mail is automatisch verstuurd. Niemand leest uw antwoord op deze e-mail.
+backend.email_tpl.register.title.other: "[{{.SiteName}}] Bevestig uw nieuwe account"
+backend.email_tpl.register.body.other: |
+  Welkom bij {{.SiteName}}!<br><br>
+
+  Bevestig en activeer uw nieuwe account met deze link:<br>
+  <a href='{{.RegisterUrl}}' target='_blank'>{{.RegisterUrl}}</a><br><br>
+
+  Werkt de link niet? Kopieer hem dan naar de adresbalk van uw browser.
+  <br><br>
+
+  --<br>
+  Deze e-mail is automatisch verstuurd. Niemand leest uw antwoord op deze e-mail.
+backend.email_tpl.test.title.other: "[{{.SiteName}}] Testmail"
+backend.email_tpl.test.body.other: |
+  Dit is een testmail.
+  <br><br>
+
+  --<br>
+  Deze e-mail is automatisch verstuurd. Niemand leest uw antwoord op deze e-mail.
