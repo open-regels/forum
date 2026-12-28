@@ -30,6 +30,8 @@ For an admin of the `open-regels` organisation. Tick them off here, with the dat
 | --- | --- | --- |
 | GitHub Actions | commit hash, in `.github/workflows/` | Renovate |
 | Images of Answer, Python (build only) and PostgreSQL | tag and digest, in `build/Dockerfile` and `deploy/docker-compose.yml` | Renovate; minor and major versions of Answer wait for approval |
+| Go (build only) and `lib/pq` | tag and digest in `build/Dockerfile`; `build/prepare/go.mod` and `go.sum` | Renovate |
+| Bicep | version, in `deploy/azure/deploy.sh` | by hand |
 | PyYAML (build only) | version and hashes, in `build/requirements.txt` | Renovate |
 | Noto Sans | `@fontsource-variable/noto-sans` 5.3.1, copied to `theme/fonts/` | by hand |
 | Icon | copy of the avatar of the GitHub organisation `open-regels`, in `theme/images/` | by hand |
