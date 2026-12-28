@@ -18,6 +18,14 @@ import yaml
 OURS = pathlib.Path(__file__).resolve().parent.parent / "i18n"
 PLACEHOLDER = re.compile(r"\{\{\s*\.?(\w+)\s*\}\}")
 TAG = re.compile(r"</?\w+")
+# Texts that Answer shows but forgot to put in its language files.
+FORGOTTEN = {"ui.settings.profile.avatar.text": "You can upload your image."}
+# Words that Dutch does not have. An English text in Answer's Dutch file is outdated.
+ENGLISH = re.compile(r"\b(the|you|your|this|that|are|has|have|been|cannot|with|from|must|new|not)\b", re.I)
+# Not translated on purpose; see docs/verification.md.
+UNTRANSLATED = ("ui.admin.", "ui.install.", "ui.nav_menus.", "ui.messages.", "backend.badge.",
+                "backend.privilege.", "backend.error.", "backend.role.", "ui.settings.personal_access_tokens.",
+                "ui.ai_assistant.", "ui.ai_translate.")
 
 
 def load(path):
@@ -50,7 +58,7 @@ def nested(texts):
 
 def main():
     source, target = map(pathlib.Path, sys.argv[1:3])
-    english = flat(load(source / "en_US.yaml"))
+    english = {**flat(load(source / "en_US.yaml")), **FORGOTTEN}
     ours, errors = {}, []
     for path in sorted(OURS.glob("nl_NL.*.yaml")):
         for key, text in load(path).items():
@@ -69,6 +77,10 @@ def main():
     # Only keys that English has: Answer's Dutch file also holds outdated ones.
     answers = {k: v for k, v in flat(load(source / "nl_NL.yaml")).items() if k in english and v}
     merged = {**english, **answers, **ours}
+    left = [key for key, text in merged.items()
+            if ENGLISH.search(text) and not key.startswith(UNTRANSLATED)]
+    if left:
+        sys.exit("Still in English:\n" + "\n".join(f"{key}: {merged[key]}" for key in left))
     languages = yaml.safe_load((source / "i18n.yaml").read_text(encoding="utf-8"))
     options = [o for o in languages["language_options"] if o["value"] != "nl_NL"]
     done = sum(merged[key] != text for key, text in english.items())

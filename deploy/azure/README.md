@@ -28,8 +28,8 @@ You need Owner on the subscription, `az` (signed in), `jq` and `dig`.
 ## After that
 
 - **New version:** every merge to `main` deploys. The workflow waits until the new build answers.
-- **Look, topics, rules:** run `scripts/apply-theme.py https://community.open-regels.nl` with
-  `FORUM_ADMIN_EMAIL` and `FORUM_ADMIN_PASSWORD`. A deployment does not do this.
+- **Look, name, topics, rules:** run `mail.sh` and press Enter when it asks for the password. A
+  deployment does not do this.
 - **Infrastructure:** change the Bicep files and run `deploy.sh`.
 - **New password for the mailbox:** run `mail.sh` again.
 
