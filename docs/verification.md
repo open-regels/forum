@@ -282,7 +282,7 @@ and settings. It should run as a single instance, because its cache is a local f
 **Recommendation: A**, with a separate environment for acceptance and production.
 
 A path such as `/community` is possible, but the path is fixed when the image is built, and
-regels.overheid.nl would have to forward it. A subdomain is simpler.
+open-regels.nl would have to forward it. A subdomain is simpler.
 
 ## Open questions and what they block
 

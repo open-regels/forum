@@ -1,4 +1,4 @@
-# Community forum of regels.overheid.nl
+# Community forum of open-regels.nl
 
 A Q&A forum for people who model, publish and apply rules. It runs on
 [Apache Answer](https://answer.apache.org) with a theme and plugins, without a fork.
