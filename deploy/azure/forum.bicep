@@ -41,6 +41,8 @@ resource network 'Microsoft.Network/virtualNetworks@2024-05-01' = {
         name: 'database'
         properties: {
           addressPrefix: '10.60.0.32/28'
+          // PostgreSQL adds this itself, for its backups. Without it here, a next run removes it.
+          serviceEndpoints: [{ service: 'Microsoft.Storage' }]
           delegations: [{ name: 'database', properties: { serviceName: 'Microsoft.DBforPostgreSQL/flexibleServers' } }]
         }
       }
@@ -265,7 +267,10 @@ resource deployIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-0
     name: 'github-production'
     properties: {
       issuer: 'https://token.actions.githubusercontent.com'
-      subject: 'repo:open-regels/forum:environment:production'
+      // The numbers are the IDs of the organisation and the repository on GitHub, so a
+      // new repository with the same name cannot sign in. See them with:
+      //   gh api repos/open-regels/forum/actions/oidc/customization/sub
+      subject: 'repo:open-regels@329479288/forum@1515101469:environment:production'
       audiences: ['api://AzureADTokenExchange']
     }
   }
