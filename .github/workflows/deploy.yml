@@ -85,7 +85,9 @@ jobs:
           EXPECTED: ${{ github.sha }}
         run: |
           for _ in $(seq 60); do
-            running=$(curl -s -m 10 https://open-regels-forum-prod.azurewebsites.net/uploads/branding/build.txt || true)
+            running=$(curl -s -m 10 -H 'Accept-Language: nl_NL' \
+              https://open-regels-forum-prod.azurewebsites.net/answer/api/v1/language/config \
+              | jq -r '.data.ui.forum_build // empty' || true)
             [ "$running" = "$EXPECTED" ] && exit 0
             sleep 10
           done

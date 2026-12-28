@@ -45,10 +45,11 @@ docker compose -f deploy/docker-compose.yml down
 | What | Where | Then |
 | --- | --- | --- |
 | Look, header, footer, sidebar, community rules | `theme/` | `scripts/apply-theme.py` |
-| Topics | `theme/topics.json`, and the list in `theme/sidebar.html` | `scripts/apply-theme.py` |
+| Topics | `theme/topics.json` | `scripts/apply-theme.py` |
 | Dutch texts | `i18n/nl_NL.*.yaml` | start again with `--build` |
 
-The script does not change the description of a topic that already exists in the forum.
+The script does not change the description of a topic that already exists in the forum. A topic that
+you remove stays there as an ordinary tag; delete it by hand if nobody uses it.
 
 When you upgrade Answer, change its version in `build/Dockerfile`. The build fails if one of our
 Dutch texts no longer fits. Check the look by hand: the styles depend on Answer's markup.

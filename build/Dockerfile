@@ -26,11 +26,14 @@ COPY --from=prepare /forum-prepare /usr/bin/forum-prepare
 COPY --from=i18n /out /usr/share/forum/i18n
 COPY theme/fonts/*.woff2 theme/images/*.png /usr/share/forum/branding/
 COPY build/entrypoint.sh /forum-entrypoint.sh
+# In the language file, because Answer reads that into memory: the forum then reports the build that
+# answers. A file under /data/uploads would not do, since an old and a new container share it.
+ARG BUILD_SHA=local
+RUN sed -i "s/^ui:\$/ui:\n  forum_build: '$BUILD_SHA'/" /usr/share/forum/i18n/nl_NL.yaml \
+  && grep -q "forum_build: '$BUILD_SHA'" /usr/share/forum/i18n/nl_NL.yaml
 # The official image runs as root. Ours does not, so /data must belong to this user.
 RUN adduser -D -H -u 10001 forum && chown -R forum:forum /data
 USER forum
-ARG BUILD_SHA=local
-ENV BUILD_SHA=$BUILD_SHA
 # Not 80: an ordinary user may not open that port everywhere.
 EXPOSE 8080
 # Not /healthz: that also answers while Answer is still installing.
