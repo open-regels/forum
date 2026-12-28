@@ -24,7 +24,7 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD:-local-only-postgres}
       # Below here: only used while the database is empty.
       LANGUAGE: ${FORUM_LANGUAGE:-nl_NL}
-      SITE_NAME: ${FORUM_SITE_NAME:-Community open-regels.nl}
+      SITE_NAME: ${FORUM_SITE_NAME:-Open Regels Community}
       SITE_URL: ${FORUM_SITE_URL:-http://localhost:9080}
       CONTACT_EMAIL: ${FORUM_CONTACT_EMAIL:-beheer@example.org}
       ADMIN_NAME: ${FORUM_ADMIN_NAME:-beheerder}
