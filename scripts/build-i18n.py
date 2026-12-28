@@ -7,8 +7,13 @@ Writes nl_NL.yaml: English, then Answer's own Dutch, then i18n/nl_NL.*.yaml, so 
 text without translation shows in English and never as a key. Also writes i18n.yaml
 with Dutch in the list of languages: without it, saving the interface settings
 switches the forum to English.
+
+BUILD_SHA and BUILD_RUN in the environment say which build this is. They go into the
+language file, because Answer reads that into memory: the forum then reports the build that
+answers. A file under /data/uploads would not do, since an old and a new container share it.
 """
 
+import os
 import pathlib
 import re
 import sys
@@ -81,6 +86,10 @@ def main():
             if ENGLISH.search(text) and not key.startswith(UNTRANSLATED)]
     if left:
         sys.exit("Still in English:\n" + "\n".join(f"{key}: {merged[key]}" for key in left))
+    sha, run = os.environ.get("BUILD_SHA", "local"), os.environ.get("BUILD_RUN", "")
+    line = f"build {sha[:7]} · #{run}" if sha != "local" and run else "lokale build"
+    merged["ui.footer.build_on"] += f" · {line}"
+    merged.update({"ui.forum_build": sha, "ui.forum_run": run})
     languages = yaml.safe_load((source / "i18n.yaml").read_text(encoding="utf-8"))
     options = [o for o in languages["language_options"] if o["value"] != "nl_NL"]
     done = sum(merged[key] != text for key, text in english.items())

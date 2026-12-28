@@ -3,8 +3,9 @@
 A Q&A forum for people who model, publish and apply rules. It runs on
 [Apache Answer](https://answer.apache.org) with a theme and plugins, without a fork.
 
-**Status:** phase 1 (platform and theme) runs locally. There is no plugin yet, and production is
-prepared but not created ([deploy/azure](deploy/azure/README.md)). Read
+**Status:** live at <https://community.open-regels.nl>, and still under construction. Phase 1 (platform
+and theme) is done; there is no plugin yet. [deploy/azure](deploy/azure/README.md) describes production,
+and [SECURITY-PIPELINE.md](SECURITY-PIPELINE.md#build-provenance) how to see which build runs there. Read
 [docs/verification.md](docs/verification.md) for what Answer can and cannot do, which decisions
 are open, and where the theme differs from the design.
 

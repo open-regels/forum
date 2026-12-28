@@ -36,7 +36,7 @@ jobs:
       - name: The forum reports its build
         run: |
           curl -s -H 'Accept-Language: nl_NL' http://localhost:9080/answer/api/v1/language/config \
-            | jq -e '.data.ui.forum_build == "local"'
+            | jq -e '.data.ui | .forum_build == "local" and (.footer.build_on | endswith("lokale build"))'
       - name: The theme applies, also a second time
         run: |
           scripts/apply-theme.py
