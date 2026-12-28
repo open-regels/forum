@@ -39,11 +39,10 @@ For an admin of the `open-regels` organisation. Tick them off here, with the dat
 | Node.js | `node-version` in `zizmor.yml` | Renovate |
 | zizmor | `version` in `zizmor.yml` | Renovate; merge the action's update first |
 | semgrep | `semgrep==` in `semgrep.yml` | by hand |
-| Renovate's validator | `renovate@` in `zizmor.yml` | by hand |
+| Renovate's validator | `renovate@` in `zizmor.yml`; its dependencies by date, with `npm_config_before` | by hand, both together |
 
 Not pinned, on purpose: `docker`, `jq` and `curl` in CI come with the `ubuntu-24.04` image of
-GitHub. The dependencies of semgrep and of the Renovate validator are not pinned either, only
-the tools themselves.
+GitHub. The dependencies of semgrep are not pinned either, only semgrep itself.
 
 ## Checks
 
