@@ -26,8 +26,8 @@ MAX_FIELD = 65536  # Answer refuses longer custom HTML and CSS
 
 # Both appear in link previews, and the name also in titles and e-mails.
 NAME = "Open Regels Community"
-DESCRIPTION = ("Voor iedereen die regels modelleert, publiceert of toepast: DMN, BPMN, CPSV-AP, "
-               "FLINT en Linked Data. Met officiële antwoorden van het platformteam.")
+DESCRIPTION = ("Stel vragen en deel kennis over regels van de overheid: van wet naar uitvoerbare regels. "
+               "Over ALEF, RegelSpraak, FLINT, CPSV-AP, CPRMV, DMN en meer.")
 # Services that fetch a page once, to show a preview of a link that someone shares.
 PREVIEW_BOTS = ("LinkedInBot", "Twitterbot", "facebookexternalhit", "WhatsApp", "Slackbot",
                 "Slackbot-LinkExpanding", "Discordbot", "TelegramBot", "SkypeUriPreview", "Mastodon")

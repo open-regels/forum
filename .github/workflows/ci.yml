@@ -45,7 +45,7 @@ jobs:
         run: |
           page=$(curl -s http://localhost:9080/)
           grep -q 'property="og:title" name="twitter:title" content="Open Regels Community"' <<< "$page"
-          grep -q 'property="og:description" content="Voor iedereen die regels' <<< "$page"
+          grep -q 'property="og:description" content="Stel vragen en deel kennis' <<< "$page"
       # Answer's own installation breaks the first registration; build/prepare repairs it.
       - name: The first visitor can register
         run: |
