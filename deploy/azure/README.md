@@ -27,7 +27,8 @@ You need Owner on the subscription, `az` (signed in), `jq` and `dig`.
 
 ## After that
 
-- **New version:** every merge to `main` deploys. The workflow waits until the new build answers.
+- **New version:** every merge to `main` deploys. The workflow checks the signature of the image and
+  waits until the new build answers. The bottom of every page shows which build that is.
 - **Look, name, topics, rules:** run `mail.sh` and press Enter when it asks for the password. A
   deployment does not do this.
 - **Infrastructure:** change the Bicep files and run `deploy.sh`.
