@@ -300,8 +300,8 @@ change, because subtitles fall under `media-src`. Worth proposing to Answer as a
 | Without JavaScript | Links to the video and the subtitles, in the page from the server |
 | Files | All 19 videos allow seeking; the forum may load the subtitles |
 | Azure and seeking | Needs `defaultServiceVersion` on the storage account; without it, Azure does not say that seeking is possible |
-| Look | Seen in the browser on the local stack |
-| Keyboard and screen reader | **Not checked yet** |
+| Playing | Confirmed by hand on production: the video plays and seeks, with Dutch subtitles |
+| Keyboard and screen reader | Confirmed by hand |
 | Privacy | No third party: the videos come from our own storage on Azure in West Europe, without logging of visitors. `theme/privacy.html` stays true |
 
 ## Hosting on Azure
