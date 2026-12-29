@@ -8,6 +8,9 @@ services:
     build:
       context: ..
       dockerfile: build/Dockerfile
+      args:
+        # Where the browser may load videos from. Change it to test with files on this machine.
+        MEDIA_ORIGIN: ${MEDIA_ORIGIN:-https://forummediammttgvcchi7nq.blob.core.windows.net}
     restart: on-failure
     depends_on:
       postgres:
