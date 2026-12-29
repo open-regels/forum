@@ -53,6 +53,17 @@ module forum 'forum.bicep' = {
   }
 }
 
+module media 'media.bicep' = {
+  name: 'forum-media'
+  scope: group
+  params: {
+    location: location
+    tags: tags
+    siteHostName: '${hostLabel}.${dnsZoneName}'
+    operatorObjectId: operatorObjectId
+  }
+}
+
 module dns 'dns.bicep' = {
   name: 'forum-dns'
   scope: resourceGroup(dnsResourceGroupName)
@@ -78,3 +89,4 @@ module hostName 'hostname.bicep' = if (bindHostName) {
 
 output deployClientId string = forum.outputs.deployClientId
 output vaultName string = forum.outputs.vaultName
+output videoBaseUrl string = media.outputs.videoBaseUrl
