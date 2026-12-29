@@ -56,6 +56,51 @@ When you upgrade Answer, change its version in `build/Dockerfile`, and the commi
 it. The build fails if the two differ, if one of our Dutch texts no longer fits, or if Answer changed
 the one line that we replace: its Content-Security-Policy, which would block the videos. Check the look by hand: the styles depend on Answer's markup.
 
+## Add a video
+
+The 19 ALEF how-to videos are in a public container on Azure, see
+[deploy/azure](deploy/azure/README.md#public-media). The plugin `video-embed` shows them as a player.
+Pleio, where they come from, keeps its own copies: a change there does not reach the forum.
+
+1. **Prepare the video.** It must be able to start before it has fully loaded. This does not change the
+   picture or the sound:
+   `ffmpeg -i in.mp4 -map 0 -c copy -movflags +faststart My_video.mp4`
+2. **Prepare the subtitles** as WebVTT, with the same name: `My_video.vtt`. In names, use only letters,
+   digits, `_` and `-`. To turn an SRT file into WebVTT: start it with the line `WEBVTT` and an empty line,
+   and write the times with a point instead of a comma (`00:00:04.349`). Write `&` as `&amp;` and `<` as
+   `&lt;` in the text, or the browser hides what follows. Save it as UTF-8.
+3. **Upload both** with your own Azure account. Set the type and the cache header; for the subtitles the
+   type is `text/vtt`:
+
+   ```bash
+   az storage blob upload --auth-mode login --account-name forummediammttgvcchi7nq \
+     --container-name alef-videos --file My_video.mp4 --name My_video.mp4 \
+     --content-type video/mp4 --content-cache-control "public, max-age=31536000, immutable"
+   ```
+
+   Browsers keep a file for a year, so give a changed video a new name.
+4. **Post a question,** and an answer with the video as a link in a paragraph of its own. The text of the
+   link is the name of the player for screen readers, so use the title and the duration:
+
+   ```markdown
+   [Video: Hoe werkt het? (2:55 min)](https://forummediammttgvcchi7nq.blob.core.windows.net/alef-videos/My_video.mp4)
+
+   [Download de video (47 MB)](https://…/My_video.mp4) · [Ondertitels (.vtt)](https://…/My_video.vtt)
+   ```
+
+   The second paragraph stays as it is, also for readers without JavaScript. Then accept the answer.
+
+The player needs the plugin **Video's** to be on, with the address of the container as its setting (in the
+administration, under the plugins). Only links directly under that address become a player. Videos in
+another storage account also need that account in `MEDIA_ORIGIN` in `build/Dockerfile`; otherwise the
+browser blocks them.
+
+To try the player locally, serve a folder with videos on this machine, with CORS for the forum. Start the
+stack with `MEDIA_ORIGIN` set to that address, and give the plugin the same address.
+
+`scripts/import-alef-videos.py` and `scripts/seed-alef-videos.py` did steps 1 to 4 for the first 19
+videos. Their input is in `docs/alef-videos-handoff/`, which is not in git either.
+
 ## Layout
 
 | Path | Contents |

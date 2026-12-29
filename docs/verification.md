@@ -92,6 +92,9 @@ nothing in Answer calls it.
 Live: a bare URL is stored as an ordinary link, and the server-rendered page contains it. So
 the page stays readable without JavaScript, or when the catalogue is down.
 
+**Built on 29 December 2026:** `plugins/video-embed` is the first plugin that works this way, see
+[The video plugin](#the-video-plugin).
+
 ### V5. Editor button
 
 **Yes.** Plugins of type `editor` are placed in the toolbar (`ui/src/components/Editor/index.tsx`,
@@ -260,6 +263,46 @@ Installation through environment variables always writes `sslmode=disable`
 
 Plugins are compiled in, so we build our own image. The official build script takes plugins at
 `@latest` (`script/plugin_list`); ours must pin a version for each.
+
+## The video plugin
+
+Checked on 29 December 2026 with `plugins/video-embed`, on a local stack and on production.
+
+- **`useRender` works as V4 says.** Type `render` is enough: Answer calls the hook for questions, answers
+  and the preview in the editor. It hands over the element only once, and React writes the text again
+  after a change, so the plugin watches the element.
+- **A plugin does not need its own `package.json`.** Without one, Answer's lock file stays valid. So the
+  image does not use Answer's `answer build`, which takes the newest version of every dependency. It puts
+  the plugin in Answer's own source and builds that with its lock files.
+- **Only what we compile is there.** The official image has four plugins (captcha, connector, quick links,
+  reviewer). All were off on production, and ours no longer has them. The connector is the starting point
+  for P1.
+- **The setting reaches the browser through our own endpoint,** `/answer/api/v1/video-embed/config`. The
+  endpoint that Answer has for render plugins returns only the name of a theme.
+
+### One line of Answer is changed
+
+Answer 2.0.4 sends a Content-Security-Policy that is fixed in the code
+(`internal/base/middleware/header.go`). It has no `media-src`, so the browser blocks video and subtitles
+from another host. No setting or plugin can change it.
+
+**Decided on 29 December 2026:** the build adds `media-src` with our storage to that one line, and stops if
+the line is no longer the same. This is the only exception to "no fork". The alternatives were a proxy in
+front of Answer, or sending all video through the forum's own small server. `connect-src` did not have to
+change, because subtitles fall under `media-src`. Worth proposing to Answer as a setting.
+
+### What was checked
+
+| Check | Result |
+| --- | --- |
+| Which links become a player | 20 tests, in the image build |
+| The 19 threads on production | Right tags, one accepted answer, a link that becomes a player |
+| Without JavaScript | Links to the video and the subtitles, in the page from the server |
+| Files | All 19 videos allow seeking; the forum may load the subtitles |
+| Azure and seeking | Needs `defaultServiceVersion` on the storage account; without it, Azure does not say that seeking is possible |
+| Look | Seen in the browser on the local stack |
+| Keyboard and screen reader | **Not checked yet** |
+| Privacy | No third party: the videos come from our own storage on Azure in West Europe, without logging of visitors. `theme/privacy.html` stays true |
 
 ## Hosting on Azure
 
