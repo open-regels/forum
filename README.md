@@ -4,7 +4,7 @@ A Q&A forum for people who model, publish and apply rules. It runs on
 [Apache Answer](https://answer.apache.org) with a theme and plugins, without a fork.
 
 **Status:** live at <https://community.open-regels.nl>, and still under construction. Phase 1 (platform
-and theme) is done; there is no plugin yet. [deploy/azure](deploy/azure/README.md) describes production,
+and theme) is done; the first plugin shows our own videos as a player. [deploy/azure](deploy/azure/README.md) describes production,
 and [SECURITY-PIPELINE.md](SECURITY-PIPELINE.md#build-provenance) how to see which build runs there. Read
 [docs/verification.md](docs/verification.md) for what Answer can and cannot do, which decisions
 are open, and where the theme differs from the design.
@@ -13,7 +13,7 @@ are open, and where the theme differs from the design.
 
 | Component | Version | Pinned in |
 | --- | --- | --- |
-| Apache Answer | 2.0.4 | `build/Dockerfile`, by tag and digest |
+| Apache Answer | 2.0.4 | `build/Dockerfile`, by tag and digest, and its source by commit |
 | PostgreSQL | 17 | `deploy/docker-compose.yml`, by tag and digest |
 
 ## Run locally
@@ -52,16 +52,18 @@ docker compose -f deploy/docker-compose.yml down
 The script does not change the description of a topic that already exists in the forum. A topic that
 you remove stays there as an ordinary tag; delete it by hand if nobody uses it.
 
-When you upgrade Answer, change its version in `build/Dockerfile`. The build fails if one of our
-Dutch texts no longer fits. Check the look by hand: the styles depend on Answer's markup.
+When you upgrade Answer, change its version in `build/Dockerfile`, and the commit of its source with
+it. The build fails if the two differ, if one of our Dutch texts no longer fits, or if Answer changed
+the one line that we replace: its Content-Security-Policy, which would block the videos. Check the look by hand: the styles depend on Answer's markup.
 
 ## Layout
 
 | Path | Contents |
 | --- | --- |
-| `build/` | Image: Answer with our language files and font |
+| `build/` | Image: Answer with our plugins, language files and font |
 | `deploy/` | Local stack, and production on Azure in `deploy/azure/` |
 | `i18n/` | Dutch texts that Answer lacks |
+| `plugins/` | Our plugins for Answer, compiled into the image |
 | `scripts/` | Apply the theme, build the language files, check a running forum |
 | `theme/` | Styles, HTML, topics, community rules, font and icon |
 | `docs/verification.md` | Phase 0: what Answer supports, with evidence |
