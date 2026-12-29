@@ -134,6 +134,11 @@ div:has(> .main-mx-with) { padding-inline: 0 !important; }
 .fmt pre { background: var(--ink); color: #e2e8f0; border-radius: 8px; }
 .fmt pre code { color: inherit; }
 
+/* Player of plugins/video-embed */
+.or-video { margin: 4px 0 10px; }
+.or-video video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #0b1220; border-radius: 8px; }
+.or-video video:focus-visible { outline: 3px solid var(--focus, #ffb612); outline-offset: 2px; }
+
 /* Topics */
 .card:has(.badge-tag-required) { border-top: 4px solid var(--blue); }
 

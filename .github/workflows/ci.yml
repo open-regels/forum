@@ -20,7 +20,7 @@ jobs:
     # Required checks match by name. Renaming this job means updating the rulesets.
     name: test
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -37,6 +37,12 @@ jobs:
         run: |
           curl -s -H 'Accept-Language: nl_NL' http://localhost:9080/answer/api/v1/language/config \
             | jq -e '.data.ui | .forum_build == "local" and (.footer.build_on | endswith("lokale build"))'
+      - name: The video plugin is in the image, and the browser may load the videos
+        run: |
+          curl -s http://localhost:9080/answer/api/v1/plugin/status \
+            | jq -e 'any(.data[]; .slug_name == "video_embed")'
+          curl -s -o /dev/null -D - http://localhost:9080/ \
+            | grep -i '^content-security-policy:.*media-src .self. https://forummedia'
       - name: The theme applies, also a second time
         run: |
           scripts/apply-theme.py
@@ -45,7 +51,7 @@ jobs:
         run: |
           page=$(curl -s http://localhost:9080/)
           grep -q 'property="og:title" name="twitter:title" content="Open Regels Community"' <<< "$page"
-          grep -q 'property="og:description" content="Voor iedereen die regels' <<< "$page"
+          grep -q 'property="og:description" content="Stel vragen en deel kennis' <<< "$page"
       # Answer's own installation breaks the first registration; build/prepare repairs it.
       - name: The first visitor can register
         run: |

@@ -4,6 +4,7 @@
 !build/entrypoint.sh
 !build/prepare
 !i18n
+!plugins
 !scripts/build-i18n.py
 !theme/fonts
 !theme/images
