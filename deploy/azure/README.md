@@ -48,6 +48,8 @@ output of `deploy.sh`.
 - **Set at every upload,** because Azure has no default for them: the content type (`video/mp4` or
   `text/vtt`) and `Cache-Control: public, max-age=31536000, immutable`. Browsers therefore keep a file for
   a year: give a changed video a new name.
+- **The ALEF videos:** `scripts/import-alef-videos.py <videoBaseUrl>` copies them from Pleio, prepares them
+  and uploads what is missing. It never replaces a file. Its input is in the handoff, which is not in git.
 - **Mistakes:** a deleted or overwritten file can be restored for 14 days.
 
 **Cost,** excluding VAT, list prices of 29 December 2026: storing 1 GB is about €0.02 per month. Traffic is
