@@ -8,6 +8,7 @@
 | App Service, Linux B1 | One instance; Answer keeps sessions in a local file. No slot, so an update is a short interruption |
 | PostgreSQL 17, B1ms, 32 GB | Private network only, TLS checked against its certificate, 14 days of backups |
 | Storage account | File shares for uploads and sessions; reachable from the app's subnet only |
+| Storage account for media | Public videos and subtitles, see [below](#public-media) |
 | Key Vault | Passwords of the database and the administrator |
 | Mail | Not on Azure: sent from `info@open-regels.nl`, on `mail.open-regels.nl` |
 | Two identities | One reads the secrets for the app, one lets GitHub change the image of this app |
@@ -33,6 +34,28 @@ You need Owner on the subscription, `az` (signed in), `jq` and `dig`.
   deployment does not do this.
 - **Infrastructure:** change the Bicep files and run `deploy.sh`.
 - **New password for the mailbox:** run `mail.sh` again.
+
+## Public media
+
+`media.bicep` makes a storage account of its own for files that anyone may read. The container
+`alef-videos` holds the ALEF how-to videos and their subtitles. Its address is `videoBaseUrl` in the
+output of `deploy.sh`.
+
+- **Reading:** anyone who knows the address of a file. The list of files is not public.
+- **Uploading:** with your own Azure account (`az storage blob upload --auth-mode login`). Whoever runs
+  `deploy.sh` gets the role for it; the account keys are switched off. A new role can take a few minutes
+  to work.
+- **Set at every upload,** because Azure has no default for them: the content type (`video/mp4` or
+  `text/vtt`) and `Cache-Control: public, max-age=31536000, immutable`. Browsers therefore keep a file for
+  a year: give a changed video a new name.
+- **Mistakes:** a deleted or overwritten file can be restored for 14 days.
+
+**Cost,** excluding VAT, list prices of 29 December 2026: storing 1 GB is about €0.02 per month. Traffic is
+free for the first 100 GB per month, which the whole subscription shares, and then about €0.08 per GB. A
+video is 55 MB on average, so 1,000 full views are about 55 GB (free) and 5,000 about 275 GB (€14).
+
+**Own domain:** not set up. An address such as `media.open-regels.nl` with HTTPS needs Azure Front Door:
+about €32 per month, plus €0.155 per GB.
 
 ## While the forum is under construction
 
